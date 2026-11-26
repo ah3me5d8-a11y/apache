@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لونيرا | إدارة المخازن</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">L</div>
+      <div>
+        <h1>Lunera <span>لونيرا</span></h1>
+        <p>نظام إدارة مخزن البانتي</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="dashboard">لوحة التحكم</button>
+      <button class="tab" data-tab="products">المنتجات</button>
+      <button class="tab" data-tab="movements">حركة المخزن</button>
+      <button class="tab" data-tab="sizes">المقاسات</button>
+      <button class="tab" data-tab="settings">الإعدادات</button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- لوحة التحكم -->
+    <section class="page active" id="tab-dashboard">
+      <div class="stats">
+        <div class="stat"><span>عدد الموديلات</span><strong id="stProducts">0</strong></div>
+        <div class="stat"><span>إجمالي القطع</span><strong id="stPieces">0</strong></div>
+        <div class="stat"><span>قيمة المخزون</span><strong id="stValue">0</strong></div>
+        <div class="stat warn"><span>مقاسات قاربت على النفاد</span><strong id="stLow">0</strong></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>المخزون حسب المقاس</h2>
+          <div id="sizeBars" class="bars"></div>
+        </div>
+        <div class="card">
+          <h2>تنبيهات النواقص</h2>
+          <div id="lowList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>آخر الحركات</h2>
+          <button class="btn primary" onclick="openMovementModal()">+ حركة جديدة</button>
+        </div>
+        <div class="table-wrap"><table id="recentTable"></table></div>
+      </div>
+    </section>
+
+    <!-- المنتجات -->
+    <section class="page" id="tab-products">
+      <div class="toolbar">
+        <input type="search" id="prodSearch" placeholder="ابحث بالكود أو الاسم أو اللون...">
+        <select id="prodCategory"><option value="">كل الأنواع</option></select>
+        <button class="btn primary" onclick="openProductModal()">+ منتج جديد</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap"><table id="productsTable"></table></div>
+      </div>
+    </section>
+
+    <!-- الحركات -->
+    <section class="page" id="tab-movements">
+      <div class="toolbar">
+        <input type="search" id="movSearch" placeholder="ابحث بالمنتج أو الملاحظة...">
+        <select id="movType">
+          <option value="">كل الحركات</option>
+          <option value="in">وارد</option>
+          <option value="out">صادر</option>
+          <option value="adjust">تعديل</option>
+        </select>
+        <label class="inline">من <input type="date" id="movFrom"></label>
+        <label class="inline">إلى <input type="date" id="movTo"></label>
+        <button class="btn primary" onclick="openMovementModal()">+ حركة جديدة</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap"><table id="movementsTable"></table></div>
+      </div>
+    </section>
+
+    <!-- المقاسات -->
+    <section class="page" id="tab-sizes">
+      <div class="toolbar">
+        <p class="hint">جدول مقاسات البانتي (بالسنتيمتر). تقدر تضيف أو تعدّل أي مقاس وهيظهر تلقائيًا في كل المنتجات.</p>
+        <button class="btn primary" onclick="openSizeModal()">+ مقاس جديد</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap"><table id="sizesTable"></table></div>
+      </div>
+    </section>
+
+    <!-- الإعدادات -->
+    <section class="page" id="tab-settings">
+      <div class="grid-2">
+        <div class="card">
+          <h2>نسخة احتياطية</h2>
+          <p class="hint">البيانات محفوظة في المتصفح (localStorage). خد نسخة احتياطية بانتظام عشان لو مسحت بيانات المتصفح.</p>
+          <div class="btn-row">
+            <button class="btn primary" onclick="exportJSON()">تحميل نسخة احتياطية (JSON)</button>
+            <label class="btn">
+              استرجاع نسخة
+              <input type="file" id="importFile" accept=".json" hidden>
+            </label>
+          </div>
+        </div>
+        <div class="card">
+          <h2>تصدير للإكسل</h2>
+          <p class="hint">تصدير جرد المخزون بكل المقاسات كملف CSV يفتح على Excel.</p>
+          <div class="btn-row">
+            <button class="btn" onclick="exportCSV()">تصدير الجرد (CSV)</button>
+            <button class="btn" onclick="exportMovementsCSV()">تصدير الحركات (CSV)</button>
+          </div>
+        </div>
+        <div class="card danger-zone">
+          <h2>منطقة الخطر</h2>
+          <p class="hint">مسح كل البيانات والرجوع للمقاسات الافتراضية.</p>
+          <button class="btn danger" onclick="resetAll()">مسح كل البيانات</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة المنتج -->
+  <div class="modal" id="productModal">
+    <form class="modal-box" id="productForm">
+      <div class="modal-head">
+        <h3 id="productModalTitle">منتج جديد</h3>
+        <button type="button" class="x" onclick="closeModal('productModal')">×</button>
+      </div>
+      <input type="hidden" name="id">
+      <div class="form-grid">
+        <label>كود الموديل *<input name="code" required placeholder="LN-001"></label>
+        <label>اسم المنتج *<input name="name" required placeholder="بانتي قطن كلاسيك"></label>
+        <label>اللون<input name="color" placeholder="أسود"></label>
+        <label>النوع / الخامة<input name="category" list="categoryList" placeholder="قطن، دانتيل، ستان..."></label>
+        <label>سعر البيع (ج.م)<input name="price" type="number" min="0" step="0.01" value="0"></label>
+        <label>حد التنبيه لكل مقاس<input name="minStock" type="number" min="0" value="5"></label>
+      </div>
+      <datalist id="categoryList"></datalist>
+      <h4>الكميات حسب المقاس</h4>
+      <div class="size-inputs" id="productSizeInputs"></div>
+      <p class="hint" id="productEditHint" hidden>أي تغيير في الكميات هنا هيتسجل كحركة "تعديل" في سجل المخزن.</p>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('productModal')">إلغاء</button>
+        <button type="submit" class="btn primary">حفظ</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- نافذة الحركة -->
+  <div class="modal" id="movementModal">
+    <form class="modal-box" id="movementForm">
+      <div class="modal-head">
+        <h3>حركة مخزن</h3>
+        <button type="button" class="x" onclick="closeModal('movementModal')">×</button>
+      </div>
+      <div class="type-switch">
+        <label><input type="radio" name="type" value="in" checked><span>وارد (إضافة)</span></label>
+        <label><input type="radio" name="type" value="out"><span>صادر (بيع / صرف)</span></label>
+      </div>
+      <div class="form-grid">
+        <label class="full">المنتج *<select name="productId" id="movProduct" required></select></label>
+        <label>المقاس *<select name="sizeId" id="movSize" required></select></label>
+        <label>الكمية *<input name="qty" type="number" min="1" value="1" required></label>
+        <label>التاريخ<input name="date" type="date" required></label>
+        <label>ملاحظة<input name="note" placeholder="رقم فاتورة، اسم عميل..."></label>
+      </div>
+      <p class="hint" id="movCurrent"></p>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('movementModal')">إلغاء</button>
+        <button type="submit" class="btn primary">تسجيل الحركة</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- نافذة المقاس -->
+  <div class="modal" id="sizeModal">
+    <form class="modal-box small" id="sizeForm">
+      <div class="modal-head">
+        <h3 id="sizeModalTitle">مقاس جديد</h3>
+        <button type="button" class="x" onclick="closeModal('sizeModal')">×</button>
+      </div>
+      <input type="hidden" name="id">
+      <div class="form-grid">
+        <label class="full">اسم المقاس *<input name="name" required placeholder="M"></label>
+        <label>الوسط من (سم)<input name="waistMin" type="number" min="0"></label>
+        <label>الوسط إلى (سم)<input name="waistMax" type="number" min="0"></label>
+        <label>الأرداف من (سم)<input name="hipMin" type="number" min="0"></label>
+        <label>الأرداف إلى (سم)<input name="hipMax" type="number" min="0"></label>
+        <label class="full">ملاحظات<input name="notes" placeholder="مثلاً: يناسب وزن 60-70 كجم"></label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('sizeModal')">إلغاء</button>
+        <button type="submit" class="btn primary">حفظ</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
